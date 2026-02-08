@@ -185,3 +185,45 @@ sudo mount /dev/sdb1 /data
 | Partition a new disk          | `fdisk`                     |
 | Mount an existing partition   | `mount`                     |
 | Full setup (new disk)         | `fdisk + mkfs + mount`      |
+
+### Expand existing disk space
+✅ Step 1️⃣ Increase disk size in VMware (Host side)
+Power OFF Ubuntu VM (not suspend).
+In VMware:
+VM → Settings → Hard Disk
+Click Expand
+Increase disk size (example: 40GB → 60GB)
+Apply changes.
+Now VMware disk is bigger, but Ubuntu still uses old size.
+
+✅ Step 2️⃣ Check new disk size in Ubuntu
+Start Ubuntu and run:
+lsblk
+Example:
+sda      60G
+├─sda1   512M
+└─sda2    40G
+You will see:
+disk increased to 60G
+partition still 40G
+Extra space is unused.
+
+✅ Step 3️⃣ Extend partition
+Install tool if not present:
+sudo apt install cloud-guest-utils
+Then run:
+sudo growpart /dev/sda 2
+Explanation:
+/dev/sda → disk
+2 → partition number (sda2)
+Now partition expands.
+
+✅ Step 4️⃣ Resize filesystem
+If using ext4 (default Ubuntu):
+sudo resize2fs /dev/sda2
+Filesystem now uses full space.
+
+✅ Step 5️⃣ Verify
+df -h
+
+You should see increased size.
